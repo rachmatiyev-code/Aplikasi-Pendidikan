@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "AI Lesson Plan Generator",
+  "description": "A powerful lesson plan (RPP) generator with Google Drive integration and Gemini-powered curriculum assistants.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
