@@ -461,6 +461,96 @@ app.post("/api/generate-lesson-plan", async (req, res) => {
   }
 });
 
+// OAuth Callback Route for Google OAuth Client-Side Flow
+app.get("/oauth-callback", (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="id">
+      <head>
+        <meta charset="utf-8">
+        <title>Autentikasi Google Drive...</title>
+        <style>
+          body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f8fafc;
+            color: #1e293b;
+            text-align: center;
+          }
+          .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            max-width: 400px;
+          }
+          .spinner {
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+          }
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <div class="spinner"></div>
+          <h2>Menyelesaikan Autentikasi</h2>
+          <p>Sedang menghubungkan ke Google Drive, mohon tunggu...</p>
+        </div>
+        <script>
+          const hash = window.location.hash;
+          if (hash) {
+            const params = new URLSearchParams(hash.substring(1));
+            const accessToken = params.get("access_token");
+            const error = params.get("error");
+            
+            if (accessToken) {
+              if (window.opener) {
+                window.opener.postMessage({ type: "GOOGLE_OAUTH_SUCCESS", accessToken }, "*");
+                window.close();
+              } else {
+                document.querySelector(".card").innerHTML = "<h2>Autentikasi Berhasil!</h2><p>Anda dapat menutup halaman ini sekarang.</p>";
+              }
+            } else if (error) {
+              if (window.opener) {
+                window.opener.postMessage({ type: "GOOGLE_OAUTH_FAILURE", error }, "*");
+                window.close();
+              } else {
+                document.querySelector(".card").innerHTML = "<h2>Autentikasi Gagal</h2><p>" + error + "</p>";
+              }
+            }
+          } else {
+            const urlParams = new URLSearchParams(window.location.search);
+            const error = urlParams.get("error");
+            if (error) {
+              if (window.opener) {
+                window.opener.postMessage({ type: "GOOGLE_OAUTH_FAILURE", error }, "*");
+                window.close();
+              } else {
+                document.querySelector(".card").innerHTML = "<h2>Autentikasi Gagal</h2><p>" + error + "</p>";
+              }
+            } else {
+              document.querySelector(".card").innerHTML = "<h2>Tidak Ada Data Autentikasi</h2><p>Halaman ini digunakan untuk mengakhiri proses login Google Drive.</p>";
+            }
+          }
+        </script>
+      </body>
+    </html>
+  `);
+});
+
 // Setup Vite middleware or production serving
 async function setupViteAndListen() {
   if (process.env.NODE_ENV !== "production") {
